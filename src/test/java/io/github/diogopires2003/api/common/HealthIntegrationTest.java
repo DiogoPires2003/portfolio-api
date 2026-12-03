@@ -2,22 +2,16 @@ package io.github.diogopires2003.api.common;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.diogopires2003.api.PostgresTestConfig;
+import io.github.diogopires2003.api.IntegrationTest;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.client.TestRestTemplate;
-import org.springframework.context.annotation.Import;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.jdbc.core.JdbcTemplate;
-import org.testcontainers.junit.jupiter.Testcontainers;
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(PostgresTestConfig.class)
-@Testcontainers(disabledWithoutDocker = true)
-class HealthIntegrationTest {
+class HealthIntegrationTest extends IntegrationTest {
 
     @Autowired
     TestRestTemplate http;
