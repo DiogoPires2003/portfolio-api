@@ -35,7 +35,10 @@ docker build -t portfolio-api .
 | `JWT_SECRET` | — (obligatoria) | Clave HS256 de los tokens de estudios; al menos 32 bytes |
 | `ESTUDIOS_PASSWORD_HASH` | — | Hash BCrypt de la contraseña de `/estudios/` |
 
-Sin `JWT_SECRET` la aplicación no arranca. En local puedes exportarla antes de `mvn spring-boot:run`:
+En local puedes ponerlas en un fichero `.env` en la raíz (copia `.env.example`): la aplicación lo lee al
+arrancar y Git lo ignora, así que nunca se sube. En Render van en *Environment*.
+
+Sin `JWT_SECRET` la aplicación no arranca. También puedes exportarla antes de `mvn spring-boot:run`:
 
 ```bash
 export JWT_SECRET="$(openssl rand -base64 48)"
