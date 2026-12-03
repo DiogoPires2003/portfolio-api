@@ -6,6 +6,8 @@ server:
 spring:
   application:
     name: portfolio-api
+  config:
+    import: optional:file:.env[.properties]
   main:
     banner-mode: off
   datasource:
@@ -32,3 +34,6 @@ spring:
 
 app:
   allowed-origins: ${ALLOWED_ORIGINS:https://diogopires2003.github.io,http://localhost:4321}
+  auth:
+    jwt-secret: ${JWT_SECRET:}
+    password-hash: ${ESTUDIOS_PASSWORD_HASH:}

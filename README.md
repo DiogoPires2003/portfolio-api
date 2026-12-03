@@ -32,6 +32,33 @@ docker build -t portfolio-api .
 | `DATABASE_USER` | `portfolio` | Usuario de Postgres |
 | `DATABASE_PASSWORD` | `portfolio` | Contraseña de Postgres |
 | `ALLOWED_ORIGINS` | `https://diogopires2003.github.io,http://localhost:4321` | Orígenes permitidos (CORS y WebSocket), separados por comas |
+| `JWT_SECRET` | — (obligatoria) | Clave HS256 de los tokens de estudios; al menos 32 bytes |
+| `ESTUDIOS_PASSWORD_HASH` | — | Hash BCrypt de la contraseña de `/estudios/` |
+
+En local puedes ponerlas en un fichero `.env` en la raíz (copia `.env.example`): la aplicación lo lee al
+arrancar y Git lo ignora, así que nunca se sube. En Render van en *Environment*.
+
+Sin `JWT_SECRET` la aplicación no arranca. También puedes exportarla antes de `mvn spring-boot:run`:
+
+```bash
+export JWT_SECRET="$(openssl rand -base64 48)"
+```
+
+### Generar el hash BCrypt de la contraseña
+
+Con Docker (no necesitas instalar nada):
+
+```bash
+docker run --rm httpd:2.4-alpine htpasswd -nbBC 10 "" 'tu-contraseña' | tr -d ':\n'
+```
+
+O con Python:
+
+```bash
+python3 -c "import bcrypt, getpass; print(bcrypt.hashpw(getpass.getpass().encode(), bcrypt.gensalt(10)).decode())"
+```
+
+(requiere `pip install bcrypt`). El resultado (`$2y$10$…` o `$2b$10$…`) va entero en `ESTUDIOS_PASSWORD_HASH`.
 
 ## Tests
 
@@ -76,3 +103,34 @@ anfitrión sigue siendo la autoridad (aplica movimientos, mueve los bots y enví
 | servidor → invitados | `{t:"hostAway"}` / `{t:"hostBack"}` |
 | servidor → cliente | `{t:"error", code}` con `NO_ROOM`, `FULL`, `BAD_TOKEN` o `BAD_MESSAGE` |
 | ambos | `{t:"ping"}` → `{t:"pong"}` (cada 25 s) |
+
+## Estudios: calendario (`/api/estudios`)
+
+Un solo usuario. `POST /api/auth/login` con `{"password": "…"}` compara con `ESTUDIOS_PASSWORD_HASH` y devuelve
+`{"token": "…"}`, un JWT HS256 que caduca a los 30 días. El resto de endpoints piden `Authorization: Bearer <token>`
+y responden `401` sin él. Tras 5 intentos fallidos desde una IP en 15 minutos, el login responde `429`.
+
+| Método | Ruta | Cuerpo |
+|---|---|---|
+| `GET` | `/api/estudios/asignaturas` | |
+| `POST` / `PUT /{id}` | `/api/estudios/asignaturas` | `{nombre, color, curso?}` |
+| `DELETE` | `/api/estudios/asignaturas/{id}` | Sus eventos se quedan sin asignatura |
+| `GET` | `/api/estudios/eventos?desde=ISO&hasta=ISO` | Eventos que se solapan con `[desde, hasta)` |
+| `POST` / `PUT /{id}` | `/api/estudios/eventos` | `{titulo, tipo, asignaturaId?, inicio, fin?, todoElDia, notas?}` |
+| `PATCH` | `/api/estudios/eventos/{id}/estado` | `{estado: "PENDIENTE" \| "HECHO"}` |
+| `DELETE` | `/api/estudios/eventos/{id}` | |
+
+`tipo` es `PRACTICA`, `EXAMEN`, `ENTREGA` u `OTRO`. Las fechas van en ISO-8601 y se guardan en UTC.
+Los campos `origen` y `uidExterno` ya existen para la futura importación del campus (upsert por `uid_externo`).
+
+## Pasos manuales para el despliegue
+
+1. Crear el repo `diogopires2003/portfolio-api` en GitHub y subir este código.
+2. Crear un proyecto en [Neon](https://neon.tech) (plan Free) y copiar la cadena de conexión. Neon la da como
+   `postgresql://usuario:contraseña@host/db?sslmode=require`; aquí va separada:
+   `DATABASE_URL=jdbc:postgresql://host/db?sslmode=require`, `DATABASE_USER=usuario`, `DATABASE_PASSWORD=contraseña`.
+3. En Render: *New → Blueprint* apuntando a este repo (usa `render.yaml`; o *Web Service* con Docker, plan Free)
+   y rellenar las variables de entorno.
+4. Generar `JWT_SECRET` (`openssl rand -base64 48`) y el hash BCrypt de la contraseña (ver arriba).
+5. En el repo del portfolio, poner la URL de Render en `PUBLIC_API_URL` (`env:` del paso de build de
+   `.github/workflows/deploy.yml`).
