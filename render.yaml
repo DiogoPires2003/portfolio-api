@@ -14,9 +14,5 @@ services:
         sync: false
       - key: DATABASE_PASSWORD
         sync: false
-      - key: JWT_SECRET
-        sync: false
-      - key: ESTUDIOS_PASSWORD_HASH
-        sync: false
       - key: ALLOWED_ORIGINS
         value: https://diogopires2003.github.io
