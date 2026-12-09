@@ -19,4 +19,4 @@ services:
       - key: ESTUDIOS_PASSWORD_HASH
         sync: false
       - key: ALLOWED_ORIGINS
-        value: https://diogopires2003.github.io
+        value: https://diogo-pires.dev,https://diogopires2003.github.io
