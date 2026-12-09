@@ -1,6 +1,6 @@
 # portfolio-api
 
-Backend del portfolio de Diogo Pires ([diogopires2003.github.io](https://diogopires2003.github.io)).
+Backend del portfolio de Diogo Pires ([diogo-pires.dev](https://diogo-pires.dev)).
 Spring Boot 3, Java 21 y Maven, desplegado en Render (plan Free) con Docker y con la base de datos en Neon Postgres.
 
 ## Arrancar en local
